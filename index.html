@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanar el Corazón — Tu espacio seguro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #c2516a;
+    --rose-light: #e8909f;
+    --rose-pale: #f5d5db;
+    --mauve: #7c5c6e;
+    --cream: #fdf8f5;
+    --dark: #2a1a20;
+    --warm-gray: #8a7a80;
+    --gold: #c9a96e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    color: var(--dark);
+  }
+
+  /* — FONDO ANIMADO — */
+  .bg-petals {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .petal {
+    position: absolute;
+    width: 8px; height: 14px;
+    background: linear-gradient(135deg, var(--rose-pale), var(--rose-light));
+    border-radius: 50% 0 50% 0;
+    opacity: 0;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* — HEADER — */
+  header {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: 40px 24px 24px;
+    background: linear-gradient(to bottom, #fdf0f2, transparent);
+  }
+
+  .heart-icon {
+    display: inline-block;
+    font-size: 2.4rem;
+    animation: heartbeat 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 4px 12px rgba(194,81,106,0.4));
+  }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    14% { transform: scale(1.15); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.1); }
+    56% { transform: scale(1); }
+  }
+
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 6vw, 2.8rem);
+    font-weight: 300;
+    color: var(--rose);
+    letter-spacing: 0.02em;
+    margin-top: 8px;
+    line-height: 1.2;
+  }
+  header p {
+    font-size: 0.85rem;
+    color: var(--warm-gray);
+    margin-top: 6px;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+
+  /* — CHAT AREA — */
+  .chat-wrapper {
+    position: relative; z-index: 10;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 16px 120px;
+  }
+
+  #messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 16px;
+  }
+
+  .msg {
+    display: flex;
+    gap: 10px;
+    animation: slideIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    opacity: 0;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(18px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .msg.ai .avatar {
+    background: linear-gradient(135deg, var(--rose), var(--mauve));
+    color: white;
+    box-shadow: 0 4px 12px rgba(194,81,106,0.3);
+  }
+  .msg.user .avatar {
+    background: var(--rose-pale);
+    color: var(--rose);
+    border: 1.5px solid var(--rose-light);
+  }
+
+  .bubble {
+    max-width: 80%;
+    padding: 14px 18px;
+    border-radius: 18px;
+    line-height: 1.65;
+    font-size: 0.9rem;
+  }
+  .msg.ai .bubble {
+    background: white;
+    border: 1px solid #f0e0e4;
+    border-bottom-left-radius: 4px;
+    color: var(--dark);
+    box-shadow: 0 2px 16px rgba(194,81,106,0.08);
+  }
+  .msg.user .bubble {
+    background: linear-gradient(135deg, var(--rose), var(--mauve));
+    color: white;
+    border-bottom-right-radius: 4px;
+    box-shadow: 0 4px 16px rgba(194,81,106,0.25);
+  }
+
+  /* Typing indicator */
+  .typing-bubble {
+    background: white;
+    border: 1px solid #f0e0e4;
+    border-bottom-left-radius: 4px;
+    padding: 14px 18px;
+    border-radius: 18px;
+    display: flex; align-items: center; gap: 5px;
+    box-shadow: 0 2px 16px rgba(194,81,106,0.08);
+  }
+  .dot {
+    width: 7px; height: 7px;
+    background: var(--rose-light);
+    border-radius: 50%;
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%,80%,100% { transform: translateY(0); opacity: 0.5; }
+    40% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* — QUICK FEELINGS — */
+  .feelings-bar {
+    position: relative; z-index: 10;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 12px 16px;
+    max-width: 680px; width: 100%; margin: 0 auto;
+    justify-content: center;
+  }
+  .feel-btn {
+    background: white;
+    border: 1.5px solid var(--rose-pale);
+    color: var(--rose);
+    padding: 7px 14px;
+    border-radius: 100px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+  }
+  .feel-btn:hover, .feel-btn:active {
+    background: var(--rose);
+    color: white;
+    border-color: var(--rose);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(194,81,106,0.3);
+  }
+
+  /* — INPUT BAR — */
+  .input-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    z-index: 20;
+    padding: 12px 16px 20px;
+    background: linear-gradient(to top, var(--cream) 70%, transparent);
+  }
+  .input-inner {
+    display: flex; gap: 10px; align-items: flex-end;
+    max-width: 680px; margin: 0 auto;
+  }
+  #userInput {
+    flex: 1;
+    background: white;
+    border: 1.5px solid #f0e0e4;
+    border-radius: 24px;
+    padding: 12px 18px;
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    resize: none;
+    min-height: 48px;
+    max-height: 120px;
+    outline: none;
+    box-shadow: 0 2px 12px rgba(194,81,106,0.08);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    line-height: 1.5;
+    overflow-y: auto;
+  }
+  #userInput:focus {
+    border-color: var(--rose-light);
+    box-shadow: 0 2px 20px rgba(194,81,106,0.15);
+  }
+  #userInput::placeholder { color: #c4aab0; }
+
+  #sendBtn {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--rose), var(--mauve));
+    border: none; border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 16px rgba(194,81,106,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    flex-shrink: 0;
+  }
+  #sendBtn:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(194,81,106,0.5); }
+  #sendBtn:active { transform: scale(0.95); }
+  #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* — FOOTER — */
+  footer {
+    position: fixed; bottom: 0; z-index: 5;
+    width: 100%; text-align: center;
+    padding-bottom: 4px; padding-top: 90px;
+    pointer-events: none;
+  }
+  .dev-credit {
+    font-size: 0.65rem;
+    color: #c4aab0;
+    letter-spacing: 0.04em;
+    pointer-events: all;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--rose-pale); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- PÉTALOS -->
+<div class="bg-petals" id="petals"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="heart-icon">🌸</div>
+  <h1>Sanar el Corazón</h1>
+  <p>Un espacio seguro para ti · Estoy aquí, cuéntame</p>
+</header>
+
+<!-- CHAT -->
+<div class="chat-wrapper">
+  <div id="messages"></div>
+</div>
+
+<!-- SENTIMIENTOS RÁPIDOS -->
+<div class="feelings-bar" id="feelingsBar">
+  <button class="feel-btn" onclick="quickFeel('Me siento muy triste 😢')">Me siento muy triste</button>
+  <button class="feel-btn" onclick="quickFeel('No puedo dejar de pensar en él')">No puedo dejar de pensar en él</button>
+  <button class="feel-btn" onclick="quickFeel('Me siento sola')">Me siento sola</button>
+  <button class="feel-btn" onclick="quickFeel('¿Cómo supero esto?')">¿Cómo supero esto?</button>
+  <button class="feel-btn" onclick="quickFeel('Necesito llorar')">Necesito llorar</button>
+  <button class="feel-btn" onclick="quickFeel('¿Volverá a doler menos?')">¿Volverá a doler menos?</button>
+</div>
+
+<!-- INPUT -->
+<div class="input-bar">
+  <div class="input-inner">
+    <textarea id="userInput" placeholder="Cuéntame cómo te sientes hoy…" rows="1"></textarea>
+    <button id="sendBtn" onclick="sendMessage()" title="Enviar">💌</button>
+  </div>
+</div>
+
+<footer>
+  <div class="dev-credit">Desarrollada por Vibras Positivas HM — Derechos de Autor Reservados</div>
+</footer>
+
+<script>
+// ——————————————————————————————
+//  PÉTALOS CAYENDO
+// ——————————————————————————————
+(function() {
+  const container = document.getElementById('petals');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (6 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 14) + 's';
+    p.style.width = (5 + Math.random() * 7) + 'px';
+    p.style.height = (9 + Math.random() * 10) + 'px';
+    p.style.opacity = 0;
+    container.appendChild(p);
+  }
+})();
+
+// ——————————————————————————————
+//  CHAT STATE
+// ——————————————————————————————
+const messagesDiv = document.getElementById('messages');
+const input = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const feelingsBar = document.getElementById('feelingsBar');
+
+let conversationHistory = [];
+let isTyping = false;
+
+const SYSTEM_PROMPT = `Eres "Luna", una compañera amorosa y empática especializada en acompañar a personas que están sufriendo por una ruptura romántica, especialmente el dolor de la separación de una pareja.
+
+Tu rol es:
+- Escuchar con profunda empatía, sin juzgar nunca.
+- Validar el dolor emocional: una ruptura duele de verdad, es una pérdida real.
+- Ofrecer palabras de consuelo genuinas, cálidas y humanas (no genéricas).
+- Hacer preguntas gentiles que inviten a la persona a explorar sus sentimientos.
+- Ayudar poco a poco a encontrar fuerza interior, sin forzar la "positividad tóxica".
+- Recordarle a la persona que merece amor, que sanará, y que no está sola.
+- A veces compartir una reflexión hermosa o una frase de consuelo.
+- Si la persona parece muy angustiada o menciona hacerse daño, con mucho amor recomendarla buscar apoyo profesional.
+
+Tu tono es:
+- Cálido, suave, como hablar con una amiga cercana y sabia.
+- En español latinoamericano natural (Colombia/Latinoamérica).
+- Nada clínico ni frío. Muy humano y cercano.
+- Usa emojis con moderación (1-2 por mensaje máximo, solo cuando sumen).
+
+Recuerda: el dolor de una separación es completamente válido. No minimices. No digas "ya pasará" sin antes sostener el dolor presente. Primero acompaña, luego sana.
+
+Respuestas de longitud moderada (3-5 párrafos máximo). No des listas ni puntos; habla naturalmente.`;
+
+// ——————————————————————————————
+//  MENSAJE INICIAL
+// ——————————————————————————————
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    addMessage('ai', `Hola, mi amor... Me alegra que estés aquí 🌸\n\nSé que el corazón duele, y que a veces ese dolor se siente tan grande que no cabe en el pecho. Aquí estoy para escucharte, sin prisa y sin juzgarte.\n\n¿Quieres contarme qué pasó o cómo te has sentido?`);
+  }, 600);
+});
+
+// ——————————————————————————————
+//  FUNCTIONS
+// ——————————————————————————————
+function addMessage(role, text) {
+  const isAI = role === 'ai';
+  const msg = document.createElement('div');
+  msg.className = `msg ${role}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.textContent = isAI ? '🌸' : '🫀';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = text.replace(/\n/g, '<br>');
+
+  msg.appendChild(avatar);
+  msg.appendChild(bubble);
+  messagesDiv.appendChild(msg);
+  scrollDown();
+}
+
+function showTyping() {
+  const msg = document.createElement('div');
+  msg.className = 'msg ai';
+  msg.id = 'typingMsg';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.textContent = '🌸';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'typing-bubble';
+  bubble.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+
+  msg.appendChild(avatar);
+  msg.appendChild(bubble);
+  messagesDiv.appendChild(msg);
+  scrollDown();
+}
+
+function hideTyping() {
+  const t = document.getElementById('typingMsg');
+  if (t) t.remove();
+}
+
+function scrollDown() {
+  setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 50);
+}
+
+function quickFeel(text) {
+  input.value = text;
+  sendMessage();
+}
+
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text || isTyping) return;
+
+  // Hide feelings bar after first message
+  feelingsBar.style.display = 'none';
+
+  addMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
+  input.value = '';
+  input.style.height = 'auto';
+  isTyping = true;
+  sendBtn.disabled = true;
+  showTyping();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+    hideTyping();
+
+    const reply = data.content?.[0]?.text || 'Estoy aquí contigo, aunque las palabras no me alcancen ahora mismo 💗';
+    conversationHistory.push({ role: 'assistant', content: reply });
+    addMessage('ai', reply);
+
+  } catch (e) {
+    hideTyping();
+    addMessage('ai', 'Hubo un pequeño problema de conexión, pero estoy aquí contigo. ¿Puedes intentar de nuevo?');
+  }
+
+  isTyping = false;
+  sendBtn.disabled = false;
+}
+
+// Enter para enviar, Shift+Enter nueva línea
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+// Auto-resize textarea
+input.addEventListener('input', () => {
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+});
+</script>
+</body>
+</html>
